@@ -1,4 +1,5 @@
 import sqlite3
+import os
 
 
 class Database:
@@ -41,3 +42,38 @@ class Database:
         """)
 
         self.conn.commit()
+
+    def add_tracks(self, filepaths):
+        for filepath in filepaths:
+            self.cursor.execute("INSERT OR IGNORE INTO tracks (file_path, title) VALUES(?, ?)",
+                                (filepath, os.path.splitext(os.path.basename(filepath))[0]))
+
+    def create_album(self, name, cassette_style, file_paths):
+        self.cursor.execute(
+            "INSERT INTO albums (name, cassette_style) VALUES (?, ?)",
+            (name, cassette_style)
+        )
+        album_id = self.cursor.lastrowid
+
+        for path in file_paths:
+            title = os.path.splitext(os.path.basename(path))[0]
+
+            self.cursor.execute(
+                "INSERT OR IGNORE INTO tracks (file_path, title) VALUES (?, ?)",
+                (path, title)
+            )
+
+            self.cursor.execute(
+                "SELECT id FROM tracks WHERE file_path = ?",
+                (path,)
+            )
+            track_id = self.cursor.fetchone()["id"]
+
+            self.cursor.execute(
+                "INSERT OR IGNORE INTO album_tracks (album_id, track_id) VALUES (?, ?)",
+                (album_id, track_id)
+            )
+
+        self.conn.commit()
+        return album_id
+

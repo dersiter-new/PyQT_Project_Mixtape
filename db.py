@@ -77,3 +77,15 @@ class Database:
         self.conn.commit()
         return album_id
 
+    def get_all_tracks(self):
+        self.cursor.execute(
+            "SELECT id, file_path, title, is_favorite FROM tracks ORDER BY id"
+        )
+        return self.cursor.fetchall()
+
+    def set_track_favorite(self, track_id: int, is_favorite: int = 1):
+        self.cursor.execute(
+            "UPDATE tracks SET is_favorite = ? WHERE id = ?",
+            (is_favorite, track_id))
+        self.conn.commit()
+

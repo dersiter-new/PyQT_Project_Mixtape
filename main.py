@@ -1,11 +1,74 @@
 import sys
 import os
+from mutagen import File, MutagenError
+from mutagen.id3 import ID3
 from PyQt6 import uic
-from PyQt6.QtGui import QColor
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QPixmap
 from PyQt6.QtWidgets import (QApplication, QWidget, QMainWindow, QDialog, QFileDialog, QDialogButtonBox,
                              QTableWidgetItem, QAbstractItemView, QColorDialog)
 from player import AudioPlayer
 from db import Database
+
+class TrackWidget(QWidget):
+    play_requested = pyqtSignal(str)
+    like_requested = pyqtSignal(int)
+
+    def __init__(self, filepath, show_controls=True, track_id=None):
+        super().__init__()
+        uic.loadUi("designs/track_widget.ui", self)
+        self.filepath = filepath
+        self.track_id = track_id
+        self.get_track_metadata(filepath)
+        self.event_handle()
+        if not show_controls:
+            self.play_btn.hide()
+            self.like_btn.hide()
+
+    def event_handle(self):
+        self.play_btn.clicked.connect(self.play)
+        self.like_btn.clicked.connect(self.like)
+
+    def play(self):
+        self.play_requested.emit(self.filepath)
+
+    def like(self):
+        if self.track_id is not None:
+            self.like_requested.emit(self.track_id)
+
+    def get_track_metadata(self, file_path):
+        title = os.path.splitext(os.path.basename(file_path))[0]
+        author = "Неизвестный исполнитель"
+        cover_bytes = None
+
+        try:
+            # Название и исполнитель (работает для mp3, ogg, flac)
+            audio = File(file_path, easy=True)
+            if audio:
+                title = audio.get("title", [title])[0]
+                author = audio.get("artist", [author])[0]
+
+            # Обложка (для mp3 с ID3-тегами)
+            tags = ID3(file_path)
+            for key in tags.keys():
+                if key.startswith("APIC"):
+                    cover_bytes = tags[key].data
+                    break
+        except MutagenError:
+            pass
+
+        self.title.setText(title)
+        self.author.setText(author)
+        if cover_bytes:
+            pixmap = QPixmap()
+            if pixmap.loadFromData(cover_bytes):
+                pixmap = pixmap.scaled(
+                    self.cover_pixmap.maximumSize(),
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+                self.cover_pixmap.setPixmap(pixmap)
+
 
 
 class PlayerBar(QWidget):
@@ -13,7 +76,6 @@ class PlayerBar(QWidget):
         super().__init__()
         uic.loadUi("designs/playerBar.ui", self)
         self.player = AudioPlayer()
-        self.player.load_and_play("Korn_-_Blind_47872776 (1).mp3")
         self.event_handle()
 
     def event_handle(self):
@@ -72,7 +134,9 @@ class CreateAlbumDialog(QDialog):
 
             row = self.album_preview.rowCount()
             self.album_preview.insertRow(row)
-            self.album_preview.setItem(row, 0, QTableWidgetItem(title))
+            self.album_preview.setCellWidget(row, 0, TrackWidget(path, show_controls=False))
+
+        self.album_preview.resizeRowsToContents()
 
     def _change_color(self):
        color = QColorDialog.getColor(QColor(self.color), self, "Выберите цвет")
@@ -96,16 +160,37 @@ class MixtapePlayer(QMainWindow):
         self.centralwidget.layout().addWidget(self.player_bar)
         self.player_bar.hide()
 
+        self.all_tracks_table.setColumnCount(1)
+        self.all_tracks_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.all_tracks_table.horizontalHeader().setStretchLastSection(True)
+        self.all_tracks_table.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.load_all_tracks()
+
+    def load_all_tracks(self):
+        self.all_tracks_table.setRowCount(0)
+        for track in self.db.get_all_tracks():
+            row = self.all_tracks_table.rowCount()
+            self.all_tracks_table.insertRow(row)
+            widget = TrackWidget(track["file_path"], track_id=track["id"])
+            widget.play_requested.connect(self.player_bar.player.load_and_play)
+            widget.like_requested.connect(self.db.set_track_favorite)
+            self.all_tracks_table.setCellWidget(row, 0, widget)
+        self.all_tracks_table.resizeRowsToContents()
+
 
     def event_handle(self):
         self.to_albums_btn.clicked.connect(lambda: self.stack.setCurrentIndex(1))
         self.load_btn.clicked.connect(self.open_create_album)
-        self.to_all_tracks_btn.clicked.connect(lambda: self.stack.setCurrentIndex(2))
+        self.to_all_tracks_btn.clicked.connect(self.open_all_tracks)
         self.to_home_btn_1.clicked.connect(lambda: self.stack.setCurrentIndex(0))
         self.to_home_btn_2.clicked.connect(lambda: self.stack.setCurrentIndex(0))
         self.stack.currentChanged.connect(
             lambda: self.player_bar.hide() if self.stack.currentIndex() == 0 else self.player_bar.show()
         )
+
+    def open_all_tracks(self):
+        self.load_all_tracks()
+        self.stack.setCurrentIndex(2)
 
     def open_create_album(self):
         dialog = CreateAlbumDialog()
@@ -115,6 +200,7 @@ class MixtapePlayer(QMainWindow):
             files = dialog.files
 
             self.db.create_album(name, color, files)
+            self.load_all_tracks()
 
 
 

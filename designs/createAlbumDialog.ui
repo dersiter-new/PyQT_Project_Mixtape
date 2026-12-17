@@ -91,9 +91,10 @@
    <item row="3" column="0" colspan="4">
     <widget class="QTableWidget" name="album_preview">
      <property name="styleSheet">
-      <string notr="true">padding: 20px;
-margin: 20px;
-
+      <string notr="true">QTableWidget#album_preview {
+    padding: 20px;
+    margin: 20px;
+}
 </string>
      </property>
      <property name="rowCount">

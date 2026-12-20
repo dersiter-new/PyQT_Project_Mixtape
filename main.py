@@ -14,11 +14,13 @@ class TrackWidget(QWidget):
     play_requested = pyqtSignal(str)
     like_requested = pyqtSignal(int)
 
-    def __init__(self, filepath, show_controls=True, track_id=None):
+    def __init__(self, filepath, show_controls=True, track_id=None, is_favorite=False):
         super().__init__()
         uic.loadUi("designs/track_widget.ui", self)
         self.filepath = filepath
         self.track_id = track_id
+        self.like_btn.setCheckable(True)
+        self.like_btn.setChecked(bool(is_favorite))
         self.get_track_metadata(filepath)
         self.event_handle()
         if not show_controls:
@@ -76,13 +78,35 @@ class PlayerBar(QWidget):
         super().__init__()
         uic.loadUi("designs/playerBar.ui", self)
         self.player = AudioPlayer()
+        self.shuffle_btn.setCheckable(True)
+        self.repeat_btn.setCheckable(True)
         self.event_handle()
 
     def event_handle(self):
         self.pause_play_btn.clicked.connect(self.player.toggle_play_pause)
+        self.next_btn.clicked.connect(self.player.play_next)
+        self.prev_btn.clicked.connect(self.player.play_prev)
+        self.shuffle_btn.clicked.connect(self._on_shuffle_clicked)
+        self.repeat_btn.clicked.connect(self._on_repeat_clicked)
         self.slider.sliderMoved.connect(self.player.set_position)
         self.player.duration_changed.connect(self.update_duration)
         self.player.position_changed.connect(self.update_position)
+        self.player.track_changed.connect(self._on_track_changed)
+        self.player.state_changed.connect(self._on_state_changed)
+
+    def _on_shuffle_clicked(self):
+        self.shuffle_btn.setChecked(self.player.toggle_shuffle())
+
+    def _on_repeat_clicked(self):
+        self.repeat_btn.setChecked(self.player.toggle_repeat())
+
+    def _on_track_changed(self, _track_id):
+        track = self.player.current_track()
+        if track is not None:
+            self.title.setText(track["title"])
+
+    def _on_state_changed(self, is_playing):
+        self.pause_play_btn.setText("||" if is_playing else "|>")
 
     def update_position(self, value):
         self.slider.setValue(value)
@@ -151,6 +175,7 @@ class MixtapePlayer(QMainWindow):
         uic.loadUi("designs/mainWindow.ui", self)
 
         self.db = Database()
+        self.all_tracks = []
 
         self.event_handle()
         self.initUI()
@@ -167,13 +192,19 @@ class MixtapePlayer(QMainWindow):
         self.load_all_tracks()
 
     def load_all_tracks(self):
+        self.all_tracks = self.db.get_all_tracks()
         self.all_tracks_table.setRowCount(0)
-        for track in self.db.get_all_tracks():
-            row = self.all_tracks_table.rowCount()
+        for row, track in enumerate(self.all_tracks):
             self.all_tracks_table.insertRow(row)
-            widget = TrackWidget(track["file_path"], track_id=track["id"])
-            widget.play_requested.connect(self.player_bar.player.load_and_play)
-            widget.like_requested.connect(self.db.set_track_favorite)
+            widget = TrackWidget(
+                track["file_path"],
+                track_id=track["id"],
+                is_favorite=track["is_favorite"],
+            )
+            widget.play_requested.connect(
+                lambda _fp, idx=row: self.player_bar.player.set_queue(self.all_tracks, idx)
+            )
+            widget.like_requested.connect(self.db.toggle_favorite)
             self.all_tracks_table.setCellWidget(row, 0, widget)
         self.all_tracks_table.resizeRowsToContents()
 

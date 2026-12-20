@@ -89,3 +89,14 @@ class Database:
             (is_favorite, track_id))
         self.conn.commit()
 
+    def toggle_favorite(self, track_id: int) -> int:
+        self.cursor.execute(
+            "UPDATE tracks SET is_favorite = 1 - is_favorite WHERE id = ?",
+            (track_id,))
+        self.conn.commit()
+        self.cursor.execute(
+            "SELECT is_favorite FROM tracks WHERE id = ?",
+            (track_id,))
+        row = self.cursor.fetchone()
+        return row["is_favorite"] if row else 0
+

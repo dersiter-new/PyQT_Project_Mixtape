@@ -89,16 +89,23 @@
     </widget>
    </item>
    <item row="3" column="0" colspan="4">
-    <widget class="QTableWidget" name="album_preview">
+    <widget class="QListWidget" name="album_preview">
      <property name="styleSheet">
-      <string notr="true">QTableWidget#album_preview {
-    padding: 20px;
-    margin: 20px;
+      <string notr="true">QListWidget#album_preview {
+    padding: 6px;
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+}
+QListWidget#album_preview::item {
+    border-radius: 6px;
+}
+QListWidget#album_preview::item:hover {
+    background: rgba(128, 128, 128, 35);
+}
+QListWidget#album_preview::item:selected {
+    background: rgba(128, 128, 128, 55);
 }
 </string>
-     </property>
-     <property name="rowCount">
-      <number>0</number>
      </property>
     </widget>
    </item>

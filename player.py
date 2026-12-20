@@ -23,8 +23,8 @@ class AudioPlayer(QObject):
 
         self.media.positionChanged.connect(self.position_changed.emit)
         self.media.durationChanged.connect(self.duration_changed.emit)
-        self.media.playbackStateChanged.connect(self._on_state_changed)
-        self.media.mediaStatusChanged.connect(self._on_media_status_changed)
+        self.media.playbackStateChanged.connect(self.on_state_changed)
+        self.media.mediaStatusChanged.connect(self.on_media_status_changed)
 
     def active_queue(self):
         return self.shuffle_order if self.is_shuffle else self.queue
@@ -35,13 +35,13 @@ class AudioPlayer(QObject):
             return active[self.current_index]
         return None
 
-    def _build_shuffle_order(self, current_track):
+    def build_shuffle_order(self, current_track):
         rest = [t for t in self.queue if t["id"] != current_track["id"]]
         random.shuffle(rest)
         self.shuffle_order = [current_track] + rest
         self.current_index = 0
 
-    def _play_current(self):
+    def play_current(self):
         track = self.current_track()
         if track is not None:
             self.load_and_play(track["file_path"])
@@ -56,12 +56,12 @@ class AudioPlayer(QObject):
 
         start_index = max(0, min(start_index, len(self.queue) - 1))
         if self.is_shuffle:
-            self._build_shuffle_order(self.queue[start_index])
+            self.build_shuffle_order(self.queue[start_index])
         else:
             self.shuffle_order = []
             self.current_index = start_index
 
-        self._play_current()
+        self.play_current()
 
     def play_next(self):
         active = self.active_queue()
@@ -70,7 +70,7 @@ class AudioPlayer(QObject):
 
         if self.current_index + 1 < len(active):
             self.current_index += 1
-            self._play_current()
+            self.play_current()
         else:
             self.media.stop()
 
@@ -85,7 +85,7 @@ class AudioPlayer(QObject):
             return
 
         self.current_index -= 1
-        self._play_current()
+        self.play_current()
 
     def toggle_shuffle(self):
         current = self.current_track()
@@ -98,7 +98,7 @@ class AudioPlayer(QObject):
 
         if self.is_shuffle:
             start_track = current if current is not None else self.queue[0]
-            self._build_shuffle_order(start_track)
+            self.build_shuffle_order(start_track)
         else:
             self.shuffle_order = []
             if current is not None:
@@ -131,11 +131,11 @@ class AudioPlayer(QObject):
     def set_volume(self, value):
         self.audio.setVolume(value / 100)
 
-    def _on_state_changed(self, state):
+    def on_state_changed(self, state):
         is_playing = (state == QMediaPlayer.PlaybackState.PlayingState)
         self.state_changed.emit(is_playing)
 
-    def _on_media_status_changed(self, status):
+    def on_media_status_changed(self, status):
         if status == QMediaPlayer.MediaStatus.EndOfMedia:
             if self.is_repeat:
                 self.media.setPosition(0)

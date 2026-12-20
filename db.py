@@ -11,9 +11,9 @@ class Database:
 
         self.cursor.execute("PRAGMA foreign_keys = ON;")
 
-        self._create_tables()
+        self.create_tables()
 
-    def _create_tables(self):
+    def create_tables(self):
         self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS tracks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,4 +99,20 @@ class Database:
             (track_id,))
         row = self.cursor.fetchone()
         return row["is_favorite"] if row else 0
+
+    def get_all_albums(self):
+        self.cursor.execute(
+            "SELECT id, name, cassette_style FROM albums ORDER BY id"
+        )
+        return self.cursor.fetchall()
+
+    def get_album_tracks(self, album_id: int):
+        self.cursor.execute("""
+            SELECT t.id, t.file_path, t.title, t.is_favorite
+            FROM tracks t
+            JOIN album_tracks at ON at.track_id = t.id
+            WHERE at.album_id = ?
+            ORDER BY t.id
+        """, (album_id,))
+        return self.cursor.fetchall()
 

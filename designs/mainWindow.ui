@@ -148,12 +148,12 @@ QListWidget#album_tracks_list::item:selected {
            <widget class="QScrollArea" name="albums_scroll">
             <property name="minimumSize">
              <size>
-              <width>310</width>
+              <width>240</width>
               <height>0</height>
              </size>
             </property>
             <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
+             <enum>QFrame::Shape::NoFrame</enum>
             </property>
             <property name="horizontalScrollBarPolicy">
              <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
@@ -163,8 +163,7 @@ QListWidget#album_tracks_list::item:selected {
             </property>
             <property name="styleSheet">
              <string notr="true">QScrollArea#albums_scroll {
-    border: 1px solid palette(mid);
-    border-radius: 6px;
+    border: none;
     background: palette(window);
 }
 QWidget#albums_scroll_content {
@@ -188,23 +187,51 @@ QWidget#albums_scroll_content {
        </layout>
       </widget>
       <widget class="QWidget" name="page_3">
-       <layout class="QGridLayout" name="gridLayout_5">
-        <item row="0" column="0">
-         <layout class="QGridLayout" name="gridLayout_4">
-          <item row="0" column="1">
+       <layout class="QVBoxLayout" name="all_tracks_page_layout">
+        <property name="spacing">
+         <number>10</number>
+        </property>
+        <item>
+         <layout class="QHBoxLayout" name="all_tracks_top_bar">
+          <property name="spacing">
+           <number>12</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="all_tracks_header_label">
+            <property name="font">
+             <font>
+              <pointsize>14</pointsize>
+              <bold>true</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>Все треки</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="track_search">
+            <property name="placeholderText">
+             <string>Поиск по названию или автору...</string>
+            </property>
+            <property name="clearButtonEnabled">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QPushButton" name="to_home_btn_2">
             <property name="text">
              <string>home</string>
             </property>
            </widget>
           </item>
-          <item row="0" column="0">
-           <widget class="QLineEdit" name="track_search"/>
-          </item>
-          <item row="1" column="0" colspan="2">
-           <widget class="QListWidget" name="all_tracks_list">
-            <property name="styleSheet">
-             <string notr="true">QListWidget#all_tracks_list {
+         </layout>
+        </item>
+        <item>
+         <widget class="QListWidget" name="all_tracks_list">
+          <property name="styleSheet">
+           <string notr="true">QListWidget#all_tracks_list {
     padding: 6px;
     border: 1px solid palette(mid);
     border-radius: 6px;
@@ -219,10 +246,8 @@ QListWidget#all_tracks_list::item:selected {
     background: rgba(128, 128, 128, 55);
 }
 </string>
-            </property>
-           </widget>
-          </item>
-         </layout>
+          </property>
+         </widget>
         </item>
        </layout>
       </widget>

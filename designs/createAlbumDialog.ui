@@ -41,12 +41,46 @@
      </property>
     </widget>
    </item>
-   <item row="4" column="0">
-    <widget class="QPushButton" name="change_mixtape_color_btn">
-     <property name="text">
-      <string>Изменить цвет кассеты</string>
+   <item row="4" column="0" colspan="2">
+    <layout class="QVBoxLayout" name="color_picker_layout">
+     <property name="spacing">
+      <number>8</number>
      </property>
-    </widget>
+     <item>
+      <widget class="QLabel" name="color_label">
+       <property name="text">
+        <string>Цвет кассеты:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <layout class="QGridLayout" name="color_presets_layout">
+       <property name="spacing">
+        <number>6</number>
+       </property>
+      </layout>
+     </item>
+     <item>
+      <widget class="QPushButton" name="change_mixtape_color_btn">
+       <property name="text">
+        <string>Свой цвет...</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="color_vertical_spacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Vertical</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>20</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
    </item>
    <item row="0" column="0">
     <widget class="QLabel" name="name_label">
@@ -111,8 +145,17 @@ QListWidget#album_preview::item:selected {
    </item>
    <item row="4" column="2" colspan="2">
     <widget class="QLabel" name="mixtap_preview">
+     <property name="minimumSize">
+      <size>
+       <width>320</width>
+       <height>200</height>
+      </size>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignmentFlag::AlignCenter</set>
+     </property>
      <property name="text">
-      <string>PixMap</string>
+      <string/>
      </property>
     </widget>
    </item>

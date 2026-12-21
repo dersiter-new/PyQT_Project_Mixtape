@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>268</width>
-    <height>178</height>
+    <width>296</width>
+    <height>170</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -18,14 +18,14 @@
   </property>
   <property name="minimumSize">
    <size>
-    <width>268</width>
-    <height>178</height>
+    <width>296</width>
+    <height>170</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
-    <width>268</width>
-    <height>178</height>
+    <width>296</width>
+    <height>170</height>
    </size>
   </property>
   <property name="cursor">
@@ -34,11 +34,158 @@
   <property name="windowTitle">
    <string>CassetteWidget</string>
   </property>
+  <widget class="QWidget" name="actions_panel">
+   <property name="geometry">
+    <rect>
+     <x>256</x>
+     <y>34</y>
+     <width>32</width>
+     <height>96</height>
+    </rect>
+   </property>
+   <layout class="QVBoxLayout" name="actions_layout">
+    <property name="spacing">
+     <number>6</number>
+    </property>
+    <property name="leftMargin">
+     <number>2</number>
+    </property>
+    <property name="topMargin">
+     <number>2</number>
+    </property>
+    <property name="rightMargin">
+     <number>2</number>
+    </property>
+    <property name="bottomMargin">
+     <number>2</number>
+    </property>
+    <item>
+     <widget class="QPushButton" name="delete_album_btn">
+      <property name="minimumSize">
+       <size>
+        <width>26</width>
+        <height>26</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>26</width>
+        <height>26</height>
+       </size>
+      </property>
+      <property name="cursor">
+       <cursorShape>PointingHandCursor</cursorShape>
+      </property>
+      <property name="toolTip">
+       <string>Удалить альбом</string>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton#delete_album_btn {
+    background: rgba(190, 52, 52, 220);
+    color: #FFFFFF;
+    border: 1px solid #E05A5A;
+    border-radius: 6px;
+    font-weight: bold;
+}
+QPushButton#delete_album_btn:hover {
+    background: rgba(225, 65, 65, 245);
+}
+QPushButton#delete_album_btn:pressed {
+    background: rgba(155, 36, 36, 255);
+}</string>
+      </property>
+      <property name="text">
+       <string>×</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="edit_album_btn">
+      <property name="minimumSize">
+       <size>
+        <width>26</width>
+        <height>26</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>26</width>
+        <height>26</height>
+       </size>
+      </property>
+      <property name="cursor">
+       <cursorShape>PointingHandCursor</cursorShape>
+      </property>
+      <property name="toolTip">
+       <string>Изменить альбом</string>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton#edit_album_btn {
+    background: rgba(196, 136, 30, 220);
+    color: #FFFFFF;
+    border: 1px solid #E5AD48;
+    border-radius: 6px;
+    font-weight: bold;
+}
+QPushButton#edit_album_btn:hover {
+    background: rgba(225, 160, 42, 245);
+}
+QPushButton#edit_album_btn:pressed {
+    background: rgba(162, 108, 20, 255);
+}</string>
+      </property>
+      <property name="text">
+       <string>✎</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="play_album_btn">
+      <property name="minimumSize">
+       <size>
+        <width>26</width>
+        <height>26</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>26</width>
+        <height>26</height>
+       </size>
+      </property>
+      <property name="cursor">
+       <cursorShape>PointingHandCursor</cursorShape>
+      </property>
+      <property name="toolTip">
+       <string>Играть альбом</string>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton#play_album_btn {
+    background: rgba(46, 160, 96, 220);
+    color: #FFFFFF;
+    border: 1px solid #48C07A;
+    border-radius: 6px;
+    font-weight: bold;
+}
+QPushButton#play_album_btn:hover {
+    background: rgba(58, 188, 114, 245);
+}
+QPushButton#play_album_btn:pressed {
+    background: rgba(36, 130, 76, 255);
+}</string>
+      </property>
+      <property name="text">
+       <string>|&gt;</string>
+      </property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
   <widget class="QFrame" name="cassette_card">
    <property name="geometry">
     <rect>
-     <x>14</x>
-     <y>14</y>
+     <x>10</x>
+     <y>10</y>
      <width>240</width>
      <height>150</height>
     </rect>
